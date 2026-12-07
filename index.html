@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Papan skor tenis meja offline dengan aturan 11 dan 21 poin.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RallyScore">
+<title>RallyScore — Tenis Meja</title>
+<style>
+:root{--bg:#09111f;--line:#293c56;--muted:#9aacc4;--white:#f5f8ff;--blue:#45b6ff;--gold:#ffd36a;--green:#45d6a2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px 34px;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#25486a 0%,#111d30 35%,var(--bg) 72%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select{font:inherit}.app{width:min(920px,100%);margin:auto}header{text-align:center;margin:5px 0 20px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#54c5ff,#1679d2);box-shadow:0 8px 28px #1686d855;font-size:28px;margin-bottom:10px}
+h1{font-size:clamp(1.5rem,5vw,2.15rem);letter-spacing:.045em;margin:0;font-weight:900}.subtitle{font-size:.88rem;color:var(--muted);margin-top:5px}
+.panel{background:linear-gradient(145deg,#17263b,#101b2c);border:1px solid #2b405b;border-radius:22px;padding:17px;margin:13px 0;box-shadow:0 16px 42px #0003}
+.kicker{font-size:.72rem;font-weight:850;letter-spacing:.13em;color:#9eb3ce;margin-bottom:13px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:.78rem;margin:0 0 7px}
+input,select{width:100%;border:1px solid #354b67;background:#0b1727;color:#fff;border-radius:12px;padding:12px 13px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #45b6ff22}.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.btn{border:0;border-radius:13px;padding:12px 15px;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,#65d0ff,#2695e8);color:#06203a;box-shadow:0 7px 20px #178de533}.btn-quiet{background:#263a54;color:#eaf3ff;border:1px solid #3a526f}.btn-danger{background:#432733;color:#ffdfe3;border:1px solid #75404e}
+.btn-start{width:100%;margin-top:15px;padding:14px;font-size:1rem}.hidden{display:none!important}
+.match-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;background:#0b1727;border:1px solid #2d425d;color:#c7d7eb;font-size:.78rem;font-weight:800}.pill strong{color:#fff}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{position:relative;overflow:hidden;min-width:0;border-radius:20px;padding:16px 13px 14px;text-align:center;border:1px solid #ffffff22}
+.player.a{background:linear-gradient(155deg,#145184,#102b48)}.player.b{background:linear-gradient(155deg,#823b4c,#492536)}.player.serving{outline:3px solid var(--gold);outline-offset:-3px}.player.serving:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--gold)}
+.player-name{font-size:clamp(.88rem,3.4vw,1.16rem);font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.service{height:23px;margin-top:5px;font-size:.7rem;font-weight:900;letter-spacing:.11em;color:var(--gold)}
+.score{font-size:clamp(4.7rem,19vw,7.5rem);font-weight:950;line-height:1.05;letter-spacing:-.055em;margin:8px 0 15px;font-variant-numeric:tabular-nums;text-shadow:0 5px 20px #0003}
+.point{width:100%;padding:14px 8px;background:#f6f9ff;color:#102239;font-size:.95rem}.player.a .point{color:#10416a}.player.b .point{color:#682b3b}
+.status{margin:15px 0 2px;text-align:center;min-height:25px;font-weight:850;color:var(--gold)}.status.win{color:var(--green)}.substatus{text-align:center;color:var(--muted);font-size:.78rem;margin-top:4px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.controls .btn{padding:12px 8px;font-size:.82rem}.bottom-note{text-align:center;color:#8296b0;font-size:.75rem;line-height:1.5;margin:12px 3px 0}
+.install-row{display:flex;justify-content:center;margin:0 0 12px}.install-btn{background:#e8f5ff;color:#10314d;border-radius:99px;padding:10px 17px;font-size:.85rem}
+@media(max-width:540px){body{padding:13px 9px 25px}.panel{padding:13px;border-radius:18px}.scoreboard{gap:8px}.player{padding:14px 8px 11px;border-radius:16px}.controls{grid-template-columns:1fr 1fr}.match-top{justify-content:center}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo">🏓</div><h1>RALLYSCORE</h1><div class="subtitle">Scoreboard Tenis Meja · Ringkas, jelas, siap bertanding</div></header>
+<div class="install-row"><button class="btn install-btn hidden" id="installBtn">⬇ Pasang RallyScore</button></div>
+<section class="panel" id="setup">
+<div class="kicker">⚙️ PENGATURAN PERTANDINGAN</div>
+<div class="settings">
+<div class="field"><label for="rule">Target poin per game</label><select id="rule"><option value="11">11 poin · servis tiap 2 poin</option><option value="21">21 poin · servis tiap 5 poin</option></select></div>
+<div class="field"><label for="bestOf">Format pertandingan</label><select id="bestOf"><option value="3" selected>Best of 3 · menang 2 game</option><option value="5">Best of 5 · menang 3 game</option></select></div>
+</div>
+<div class="names"><div class="field"><label for="nameA">Pemain A</label><input id="nameA" maxlength="20" value="Pemain A"></div><div class="field"><label for="nameB">Pemain B</label><input id="nameB" maxlength="20" value="Pemain B"></div></div>
+<button class="btn btn-primary btn-start" id="start">MULAI PERTANDINGAN　→</button>
+<div class="bottom-note">Aturan servis dan deuce dihitung otomatis. Dapat digunakan offline setelah dibuka pertama kali.</div>
+</section>
+<section id="match" class="hidden">
+<div class="panel">
+<div class="match-top"><span class="pill">GAME <strong id="gameNo">1</strong></span><span class="pill">FORMAT <strong id="formatLabel">BEST OF 3</strong></span><span class="pill">KEMENANGAN <strong id="sets">0 – 0</strong></span></div>
+<div class="scoreboard">
+<article class="player a" id="cardA"><div class="player-name" id="labelA">Pemain A</div><div class="service" id="serveA"></div><div class="score" id="scoreA">0</div><button class="btn point" id="addA">＋ TAMBAH POIN</button></article>
+<article class="player b" id="cardB"><div class="player-name" id="labelB">Pemain B</div><div class="service" id="serveB"></div><div class="score" id="scoreB">0</div><button class="btn point" id="addB">＋ TAMBAH POIN</button></article>
+</div>
+<div class="status" id="status">Pertandingan siap dimulai</div><div class="substatus" id="substatus">Servis pertama: Pemain A</div>
+</div>
+<div class="panel"><div class="controls"><button class="btn btn-quiet" id="undo">↶ UNDO</button><button class="btn btn-quiet" id="switch">⇄ TUKAR SISI</button><button class="btn btn-primary" id="next" disabled>GAME BERIKUTNYA →</button><button class="btn btn-danger" id="reset">RESET</button></div><div class="bottom-note">Pemain bertukar servis otomatis. Pada game penentuan, sisi lapangan bertukar saat pemain pertama mencapai setengah target poin.</div></div>
+</section>
+</main>
+<script>
+(() => {
+const $=id=>document.getElementById(id);let state=null,history=[];
+function snapshot(){history.push(JSON.stringify(state));if(history.length>500)history.shift()}
+function servicePlayer(){const total=state.score[0]+state.score[1],deuce=state.score[0]>=state.target-1&&state.score[1]>=state.target-1,interval=deuce?1:(state.target===11?2:5);return(state.firstServer+Math.floor(total/interval))%2}
+function gameWinner(){const[a,b]=state.score;return Math.max(a,b)>=state.target&&Math.abs(a-b)>=2?(a>b?0:1):-1}
+function requiredWins(){return Math.ceil(state.bestOf/2)}
+function start(){state={target:Number($('rule').value),bestOf:Number($('bestOf').value),names:[$('nameA').value.trim()||'Pemain A',$('nameB').value.trim()||'Pemain B'],score:[0,0],wins:[0,0],game:1,firstServer:0,swapped:false,decidingChanged:false,gameDone:false,matchDone:false,matchWinner:-1};history=[];$('setup').classList.add('hidden');$('match').classList.remove('hidden');render()}
+function addPoint(p){if(!state||state.gameDone||state.matchDone)return;snapshot();state.score[p]++;const deciding=state.game===state.bestOf,switchAt=state.target===11?5:10;if(deciding&&!state.decidingChanged&&Math.max(...state.score)>=switchAt){state.swapped=!state.swapped;state.decidingChanged=true}const w=gameWinner();if(w!==-1){state.gameDone=true;state.wins[w]++;if(state.wins[w]>=requiredWins()){state.matchDone=true;state.matchWinner=w}}render()}
+function nextGame(){if(!state.gameDone||state.matchDone)return;snapshot();state.game++;state.score=[0,0];state.firstServer=1-state.firstServer;state.swapped=!state.swapped;state.decidingChanged=false;state.gameDone=false;render()}
+function render(){if(!state)return;const[a,b]=state.score,sv=servicePlayer();$('gameNo').textContent=state.game;$('formatLabel').textContent='BEST OF '+state.bestOf;$('sets').textContent=state.wins[0]+' – '+state.wins[1];$('labelA').textContent=state.names[0];$('labelB').textContent=state.names[1];$('scoreA').textContent=a;$('scoreB').textContent=b;$('serveA').textContent=sv===0?'● SERVIS':'';$('serveB').textContent=sv===1?'● SERVIS':'';$('cardA').classList.toggle('serving',sv===0);$('cardB').classList.toggle('serving',sv===1);$('cardA').style.order=state.swapped?2:1;$('cardB').style.order=state.swapped?1:2;$('addA').disabled=state.gameDone||state.matchDone;$('addB').disabled=state.gameDone||state.matchDone;$('undo').disabled=!history.length;$('next').disabled=!state.gameDone||state.matchDone;$('switch').disabled=state.matchDone;const deuce=a>=state.target-1&&b>=state.target-1,status=$('status');status.classList.remove('win');if(state.matchDone){status.textContent='🏆 '+state.names[state.matchWinner]+' MENANG PERTANDINGAN!';status.classList.add('win');$('substatus').textContent='Hasil akhir: '+state.wins[0]+' – '+state.wins[1]+' game'}else if(state.gameDone){const w=a>b?0:1;status.textContent=state.names[w]+' memenangkan game '+state.game;$('substatus').textContent='Skor game: '+a+' – '+b+'. Lanjutkan ke game berikutnya.'}else if(deuce){status.textContent='DEUCE';$('substatus').textContent='Servis berganti setiap 1 poin · Harus unggul 2 poin'}else{status.textContent='SERVIS: '+state.names[sv];$('substatus').textContent='Pergantian servis setiap '+(state.target===11?'2':'5')+' poin'}}
+$('start').addEventListener('click',start);$('addA').addEventListener('click',()=>addPoint(0));$('addB').addEventListener('click',()=>addPoint(1));$('undo').addEventListener('click',()=>{if(history.length){state=JSON.parse(history.pop());render()}});$('switch').addEventListener('click',()=>{if(state&&!state.matchDone){snapshot();state.swapped=!state.swapped;render()}});$('next').addEventListener('click',nextGame);$('reset').addEventListener('click',()=>{if(confirm('Akhiri pertandingan dan kembali ke pengaturan?')){state=null;history=[];$('match').classList.add('hidden');$('setup').classList.remove('hidden')}});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+let installPrompt=null;const installBtn=$('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.classList.remove('hidden')});
+installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.classList.add('hidden')});
+window.addEventListener('appinstalled',()=>installBtn.classList.add('hidden'));
+})();
+</script>
+</body></html>
