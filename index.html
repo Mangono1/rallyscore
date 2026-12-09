@@ -168,7 +168,7 @@ td:first-child,th:first-child{text-align:left}
 <div class="field"><label>Format pertandingan</label><select id="leagueBest"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
 <div class="field"><label>Jumlah peserta terpilih</label><div class="pill" id="leagueCount">0 pemain</div></div>
 </div>
-<p class="muted small">Pilih minimal 2 pemain. Semua pemain bertemu satu kali; jadwal dibuat otomatis, termasuk giliran istirahat jika jumlah ganjil.</p>
+<p class="muted small">Semua pemain yang tersimpan otomatis menjadi peserta. Setiap pemain bertemu satu kali. Jika jumlah peserta ganjil, jadwal otomatis menyediakan giliran istirahat.</p>
 <button class="btn primary" id="createLeague" style="width:100%">Buat jadwal liga</button>
 </div>
 <div id="leagueActive" class="hidden"></div>
@@ -306,7 +306,7 @@ function fillFree(){
 function renderCounts(){
  $('homePlayers').textContent=data.players.length;
  $('homeComps').textContent=data.competitions.length;
- $('homePlayed').textContent=data.competitions.reduce((n,c)=>n+c.matches.filter(m=>m.done).length,0);
+ $('homePlayed').textContent=data.competitions.reduce((n,c)=>n+(c.matches||[]).filter(m=>m.done).length,0);
  $('leagueCount').textContent=data.players.length+' pemain';
  $('cupCount').textContent=data.players.length+' pemain';
 }
@@ -373,36 +373,26 @@ function shuffle(a){
 function createCup(){
  const c=makeComp('cup');
  if(!c)return;
-
  const entrants=shuffle(c.playerIds.slice());
  let size=1;
  while(size<entrants.length)size*=2;
-
  const byes=size-entrants.length;
  const first=[];
  for(let i=0;i<entrants.length-byes;i+=2){
   first.push({id:id(),a:entrants[i],b:entrants[i+1],round:1,done:false,score:null,winner:null});
  }
-
  const byePlayers=entrants.slice(entrants.length-byes);
  const firstRoundName=entrants.length===2?'Final':
   (entrants.length===4?'Semifinal':'Babak pendahuluan');
-
  c.rounds=[{name:firstRoundName,matches:first,bye:byePlayers,nextEntrants:byePlayers.slice()}];
-
  let remaining=size/2,roundNo=2;
  while(remaining>1){
   const roundName=remaining===2?'Final':
    (remaining===4?'Semifinal':'Babak '+roundNo);
   c.rounds.push({name:roundName,matches:[],bye:[],nextEntrants:[]});
-  remaining/=2;
-  roundNo++;
+  remaining/=2;roundNo++;
  }
-
- if(entrants.length>=4){
-  c.thirdMatch={id:id(),a:null,b:null,done:false,score:null,winner:null};
- }
-
+ if(entrants.length>=4)c.thirdMatch={id:id(),a:null,b:null,done:false,score:null,winner:null};
  data.competitions.unshift(c);
  buildCupRounds(c);
  save();
@@ -417,25 +407,18 @@ function buildCupRounds(c){
    const pool=[...(prev.nextEntrants||[]),...winners];
    current.matches=[];
    for(let i=0;i<pool.length;i+=2){
-    if(pool[i+1]){
-     current.matches.push({id:id(),a:pool[i],b:pool[i+1],round:r+1,done:false,score:null,winner:null});
-    }
+    if(pool[i+1])current.matches.push({id:id(),a:pool[i],b:pool[i+1],round:r+1,done:false,score:null,winner:null});
    }
    current.nextEntrants=[];
   }
  }
-
  const last=c.rounds[c.rounds.length-1];
- if(last&&last.matches.length===1&&last.matches[0].done){
-  c.champion=last.matches[0].winner;
- }
-
+ if(last&&last.matches.length===1&&last.matches[0].done)c.champion=last.matches[0].winner;
  if(c.thirdMatch&&c.rounds.length>1){
   const semifinalRound=c.rounds[c.rounds.length-2];
   if(semifinalRound.matches.length===2&&semifinalRound.matches.every(m=>m.done)&&!c.thirdMatch.a){
    const losers=semifinalRound.matches.map(m=>m.winner===m.a?m.b:m.a);
-   c.thirdMatch.a=losers[0];
-   c.thirdMatch.b=losers[1];
+   c.thirdMatch.a=losers[0];c.thirdMatch.b=losers[1];
   }
  }
 }
@@ -450,32 +433,105 @@ function compMatch(c,m){
  </div>`;
 }
 
+/* KLASMEN DAN PEMECAH SERI */
 function standings(c){
- const rows=c.playerIds.map(pid=>({
-  pid,played:0,w:0,l:0,setsFor:0,setsAgainst:0,
-  ptsFor:0,ptsAgainst:0,points:0
- }));
+ const rows=c.playerIds.map(pid=>({pid,played:0,w:0,l:0,setsFor:0,setsAgainst:0,ptsFor:0,ptsAgainst:0,points:0}));
  const by=Object.fromEntries(rows.map(r=>[r.pid,r]));
-
  c.matches.filter(m=>m.done).forEach(m=>{
-  const x=by[m.a],y=by[m.b],sa=m.score[0],sb=m.score[1],w=m.winner;
+  const x=by[m.a],y=by[m.b];
+  if(!x||!y||!Array.isArray(m.score))return;
+  const sa=Number(m.score[0])||0,sb=Number(m.score[1])||0;
   x.played++;y.played++;
   x.setsFor+=sa;x.setsAgainst+=sb;
   y.setsFor+=sb;y.setsAgainst+=sa;
-  x.ptsFor+=m.pointScore?.[0]||0;
-  x.ptsAgainst+=m.pointScore?.[1]||0;
-  y.ptsFor+=m.pointScore?.[1]||0;
-  y.ptsAgainst+=m.pointScore?.[0]||0;
-  if(w===m.a){x.w++;x.points+=3;y.l++}
-  else{y.w++;y.points+=3;x.l++}
+  x.ptsFor+=Number(m.pointScore?.[0])||0;
+  x.ptsAgainst+=Number(m.pointScore?.[1])||0;
+  y.ptsFor+=Number(m.pointScore?.[1])||0;
+  y.ptsAgainst+=Number(m.pointScore?.[0])||0;
+  if(m.winner===m.a){x.w++;x.points+=3;y.l++}
+  else if(m.winner===m.b){y.w++;y.points+=3;x.l++}
  });
-
+ rows.forEach(r=>{
+  r.setDiff=r.setsFor-r.setsAgainst;
+  r.pointDiff=r.ptsFor-r.ptsAgainst;
+ });
  return rows.sort((a,b)=>
   b.points-a.points||
-  b.w-a.w||
-  (b.setsFor-b.setsAgainst)-(a.setsFor-a.setsAgainst)||
-  (b.ptsFor-b.ptsAgainst)-(a.ptsFor-a.ptsAgainst)
+  b.setDiff-a.setDiff||
+  b.pointDiff-a.pointDiff
  );
+}
+
+function sameRank(a,b){
+ return !!a&&!!b&&a.points===b.points&&a.setDiff===b.setDiff&&a.pointDiff===b.pointDiff;
+}
+
+function makePlayoffMatches(ids,stage){
+ const matches=[];
+ for(let i=0;i<ids.length;i++){
+  for(let j=i+1;j<ids.length;j++){
+   matches.push({id:id(),a:ids[i],b:ids[j],stage,done:false,score:null,winner:null,pointScore:null});
+  }
+ }
+ return matches;
+}
+
+function playoffTable(c){
+ const p=c.playoff;
+ if(!p)return [];
+ const rows=p.playerIds.map(pid=>({pid,played:0,w:0,l:0,setsFor:0,setsAgainst:0,ptsFor:0,ptsAgainst:0,points:0}));
+ const by=Object.fromEntries(rows.map(r=>[r.pid,r]));
+ p.matches.filter(m=>m.done&&m.stage===p.stage).forEach(m=>{
+  const x=by[m.a],y=by[m.b];
+  if(!x||!y)return;
+  const sa=Number(m.score?.[0])||0,sb=Number(m.score?.[1])||0;
+  x.played++;y.played++;
+  x.setsFor+=sa;x.setsAgainst+=sb;
+  y.setsFor+=sb;y.setsAgainst+=sa;
+  x.ptsFor+=Number(m.pointScore?.[0])||0;
+  x.ptsAgainst+=Number(m.pointScore?.[1])||0;
+  y.ptsFor+=Number(m.pointScore?.[1])||0;
+  y.ptsAgainst+=Number(m.pointScore?.[0])||0;
+  if(m.winner===m.a){x.w++;x.points+=3;y.l++}
+  else if(m.winner===m.b){y.w++;y.points+=3;x.l++}
+ });
+ rows.forEach(r=>{
+  r.setDiff=r.setsFor-r.setsAgainst;
+  r.pointDiff=r.ptsFor-r.ptsAgainst;
+ });
+ return rows.sort((a,b)=>b.points-a.points||b.setDiff-a.setDiff||b.pointDiff-a.pointDiff);
+}
+
+function ensureLeaguePlayoff(c){
+ if(!c||c.type!=='league'||!c.matches.length||!c.matches.every(m=>m.done)||c.playoff)return false;
+ const table=standings(c);
+ if(table.length<2)return false;
+ const tied=table.filter(r=>sameRank(r,table[0]));
+ if(tied.length<2)return false;
+ c.playoff={
+  playerIds:tied.map(r=>r.pid),
+  matches:makePlayoffMatches(tied.map(r=>r.pid),1),
+  stage:1,
+  champion:null
+ };
+ return true;
+}
+
+function advanceLeaguePlayoff(c){
+ const p=c?.playoff;
+ if(!p||p.champion)return false;
+ const current=p.matches.filter(m=>m.stage===p.stage);
+ if(!current.length||!current.every(m=>m.done))return false;
+ const table=playoffTable(c);
+ if(table.length<2){p.champion=table[0]?.pid||null;return true}
+ const tied=table.filter(r=>sameRank(r,table[0]));
+ if(tied.length===1){
+  p.champion=table[0].pid;
+  return true;
+ }
+ p.stage++;
+ p.matches.push(...makePlayoffMatches(tied.map(r=>r.pid),p.stage));
+ return true;
 }
 
 function renderLeague(){
@@ -485,25 +541,50 @@ function renderLeague(){
   $('leagueActive').classList.add('hidden');
   return;
  }
-
  $('leagueSetup').classList.add('hidden');
  $('leagueActive').classList.remove('hidden');
 
- const s=standings(c),matches=c.matches;
- $('leagueActive').innerHTML=`
+ let changed=ensureLeaguePlayoff(c);
+ if(c.playoff)changed=advanceLeaguePlayoff(c)||changed;
+
+ const table=standings(c),matches=c.matches;
+ const done=matches.length>0&&matches.every(m=>m.done);
+
+ let html=`
  <div class="row between"><strong>${esc(c.name)}</strong><button class="btn danger small" id="deleteLeague">Hapus liga</button></div>
  <p class="muted small">${c.playerIds.length} pemain · ${c.target} poin · Best of ${c.bestOf} · ${matches.filter(m=>m.done).length}/${matches.length} pertandingan</p>
  <div class="section-title">KLASEMEN</div>
  <div class="tablewrap"><table>
  <thead><tr><th># Pemain</th><th>Main</th><th>M</th><th>K</th><th>Set +/-</th><th>Poin</th></tr></thead>
- <tbody>${s.map((r,i)=>`<tr><td>${i+1}. ${esc(data.players.find(p=>p.id===r.pid)?.name||'Pemain')}</td><td>${r.played}</td><td>${r.w}</td><td>${r.l}</td><td>${r.setsFor-r.setsAgainst}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody>
+ <tbody>${table.map((r,i)=>`<tr><td>${i+1}. ${esc(data.players.find(p=>p.id===r.pid)?.name||'Pemain')}</td><td>${r.played}</td><td>${r.w}</td><td>${r.l}</td><td>${r.setDiff}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody>
  </table></div>
  <div class="section-title" style="margin-top:16px">JADWAL PERTANDINGAN</div>
  ${matches.map(m=>compMatch(c,m)).join('')}
- ${matches.every(m=>m.done)?'<div class="notice">Liga selesai. Juara: '+esc(data.players.find(p=>p.id===s[0]?.pid)?.name||'-')+'</div>':''}
  `;
+
+ if(done&&c.playoff){
+  const p=c.playoff;
+  const pt=playoffTable(c);
+  const stageMatches=p.matches.filter(m=>m.stage===p.stage);
+  html+=`
+  <div class="section-title" style="margin-top:18px">PLAY-OFF PENENTU JUARA</div>
+  <div class="notice">Peringkat reguler seri pada poin, selisih set, dan selisih poin. Peserta seri menjalani mini-liga; setiap pasangan bertemu satu kali.</div>
+  <p class="muted small">Putaran play-off ${p.stage} · ${stageMatches.filter(m=>m.done).length}/${stageMatches.length} pertandingan</p>
+  <div class="tablewrap"><table>
+  <thead><tr><th># Pemain</th><th>Main</th><th>M</th><th>K</th><th>Set +/-</th><th>Poin</th></tr></thead>
+  <tbody>${pt.map((r,i)=>`<tr><td>${i+1}. ${esc(data.players.find(p=>p.id===r.pid)?.name||'Pemain')}</td><td>${r.played}</td><td>${r.w}</td><td>${r.l}</td><td>${r.setDiff}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody>
+  </table></div>
+  ${stageMatches.map(m=>compMatch(c,m)).join('')}
+  ${p.champion?`<div class="notice">🏆 Juara Liga: ${esc(data.players.find(x=>x.id===p.champion)?.name||'')}</div>`:'<div class="muted small">Juara ditetapkan setelah seluruh pertandingan putaran play-off selesai. Jika masih seri, putaran berikutnya dibuat otomatis.</div>'}
+  `;
+ }else if(done){
+  html+=`<div class="notice">🏆 Juara Liga: ${esc(data.players.find(p=>p.id===table[0]?.pid)?.name||'-')}</div>`;
+ }
+
+ $('leagueActive').innerHTML=html;
  $('deleteLeague').onclick=()=>deleteComp(c.id);
  wirePlay();
+ if(changed)save();
 }
 
 function renderCup(){
@@ -513,7 +594,6 @@ function renderCup(){
   $('cupActive').classList.add('hidden');
   return;
  }
-
  $('cupSetup').classList.add('hidden');
  $('cupActive').classList.remove('hidden');
 
@@ -536,7 +616,6 @@ function renderCup(){
  ${c.thirdMatch&&c.thirdMatch.a?`<div class="section-title" style="margin-top:14px">PEREBUTAN JUARA 3</div>${compMatch(c,c.thirdMatch)}`:''}
  ${c.champion?`<div class="notice" style="margin-top:12px">🏆 Juara Cup: ${esc(data.players.find(p=>p.id===c.champion)?.name||'')}</div>`:''}
  `;
-
  $('cupActive').innerHTML=html;
  $('deleteCup').onclick=()=>deleteComp(c.id);
  wirePlay();
@@ -558,8 +637,10 @@ function wirePlay(){
 let activeMatch=null;
 
 function findMatch(c,idm){
- for(const m of c.matches)if(m.id===idm)return m;
- for(const r of c.rounds||[])for(const m of r.matches)if(m.id===idm)return m;
+ if(!c)return null;
+ for(const m of c.matches||[])if(m.id===idm)return m;
+ for(const r of c.rounds||[])for(const m of r.matches||[])if(m.id===idm)return m;
+ for(const m of c.playoff?.matches||[])if(m.id===idm)return m;
  if(c.thirdMatch?.id===idm)return c.thirdMatch;
  return null;
 }
@@ -591,7 +672,6 @@ function showMatchModal(){
   el.style.boxShadow='0 0 0 100vmax #000b';
   document.body.append(el);
  }
-
  const s=activeMatch;
  el.innerHTML=`
  <div class="row between"><strong>${esc(s.names[0])} vs ${esc(s.names[1])}</strong><button class="btn danger" id="modalClose">Tutup</button></div>
@@ -634,19 +714,16 @@ function drawModal(){
  const s=activeMatch,w=gameWon(s);
  $('mScoreA').textContent=s.score[0];
  $('mScoreB').textContent=s.score[1];
-
  const total=s.score[0]+s.score[1];
  const deuce=s.score[0]>=s.target-1&&s.score[1]>=s.target-1;
  const interval=deuce?1:(s.target===11?2:5);
  const sv=(s.server+Math.floor(total/interval))%2;
-
  $('mServeA').textContent=sv===0?'● SERVIS':'';
  $('mServeB').textContent=sv===1?'● SERVIS':'';
  $('mStatus').textContent=matchDone(s)?
   'Pertandingan selesai · '+s.sets[0]+'–'+s.sets[1]:
   w>=0?s.names[w]+' menang game ini · '+s.sets[0]+'–'+s.sets[1]:
   'GAME '+(s.sets[0]+s.sets[1]+1)+' · '+s.sets[0]+'–'+s.sets[1]+(deuce?' · DEUCE':'');
-
  $('mAddA').disabled=$('mAddB').disabled=matchDone(s);
  $('mFinish').disabled=!matchDone(s);
  $('mUndo').disabled=!s.history.length;
@@ -655,16 +732,13 @@ function drawModal(){
 function addMatchPoint(p){
  const s=activeMatch;
  if(matchDone(s))return;
-
  s.history.push({
   score:s.score.slice(),
   sets:s.sets.slice(),
   pointScore:s.pointScore.slice()
  });
-
  s.score[p]++;
  s.pointScore[p]++;
-
  const w=gameWon(s);
  if(w>=0){
   s.sets[w]++;
@@ -680,15 +754,13 @@ function finishMatch(){
  const s=activeMatch;
  const c=data.competitions.find(x=>x.id===s.cid);
  const m=findMatch(c,s.mid);
- if(!matchDone(s))return;
-
+ if(!c||!m||!matchDone(s))return;
  m.done=true;
  m.score=s.sets.slice();
  m.pointScore=s.pointScore.slice();
  m.winner=s.sets[0]>s.sets[1]?m.a:m.b;
-
  if(c.type==='cup')buildCupRounds(c);
-
+ if(c.type==='league'&&c.playoff)advanceLeaguePlayoff(c);
  activeMatch=null;
  $('matchModal')?.remove();
  save();
@@ -704,19 +776,16 @@ function startFree(){
   alert('Pilih dua pemain yang berbeda.');
   return;
  }
-
  const p=[
   data.players.find(x=>x.id===a)?.name||'Pemain A',
   data.players.find(x=>x.id===b)?.name||'Pemain B'
  ];
-
  data.free={
   names:p,target:Number($('freeTarget').value),
   bestOf:Number($('freeBest').value),
   score:[0,0],sets:[0,0],server:0,
   history:[],pointScore:[0,0]
  };
-
  freeHistory=[];
  $('freeMatch').classList.remove('hidden');
  $('freeNameA').textContent=p[0];
@@ -727,25 +796,20 @@ function startFree(){
 function drawFree(){
  const s=data.free;
  if(!s)return;
-
  $('freeScoreA').textContent=s.score[0];
  $('freeScoreB').textContent=s.score[1];
  $('freeSet').textContent=s.sets.join('–');
-
  const total=s.score[0]+s.score[1];
  const deuce=s.score[0]>=s.target-1&&s.score[1]>=s.target-1;
  const interval=deuce?1:(s.target===11?2:5);
  const sv=(s.server+Math.floor(total/interval))%2;
-
  $('freeServeA').textContent=sv===0?'● SERVIS':'';
  $('freeServeB').textContent=sv===1?'● SERVIS':'';
-
  const w=gameWonFree(s),done=matchDoneFree(s);
  $('freeStatus').textContent=done?
   'Pertandingan selesai · Pemenang '+s.names[s.sets[0]>s.sets[1]?0:1]:
   w>=0?'Game dimenangkan '+s.names[w]:
   deuce?'DEUCE':'Sedang berlangsung';
-
  $('freePointA').disabled=$('freePointB').disabled=done;
  $('freeNext').disabled=w<0||done;
 }
@@ -753,11 +817,9 @@ function drawFree(){
 function addFree(p){
  const s=data.free;
  if(matchDoneFree(s))return;
-
  freeHistory.push(JSON.stringify(s));
  s.score[p]++;
  s.pointScore[p]++;
-
  const w=gameWonFree(s);
  if(w>=0){
   s.sets[w]++;
