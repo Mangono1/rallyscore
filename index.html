@@ -1,86 +1,851 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="Papan skor tenis meja offline dengan aturan 11 dan 21 poin.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="RallyScore 2.0 — scoreboard, liga, dan turnamen cup tenis meja.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RallyScore">
-<title>RallyScore — Tenis Meja</title>
+<title>RallyScore 2.0</title>
 <style>
-:root{--bg:#09111f;--line:#293c56;--muted:#9aacc4;--white:#f5f8ff;--blue:#45b6ff;--gold:#ffd36a;--green:#45d6a2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px 34px;color:var(--white);background:radial-gradient(ellipse at 50% -10%,#25486a 0%,#111d30 35%,var(--bg) 72%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-button,input,select{font:inherit}.app{width:min(920px,100%);margin:auto}header{text-align:center;margin:5px 0 20px}
-.logo{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#54c5ff,#1679d2);box-shadow:0 8px 28px #1686d855;font-size:28px;margin-bottom:10px}
-h1{font-size:clamp(1.5rem,5vw,2.15rem);letter-spacing:.045em;margin:0;font-weight:900}.subtitle{font-size:.88rem;color:var(--muted);margin-top:5px}
-.panel{background:linear-gradient(145deg,#17263b,#101b2c);border:1px solid #2b405b;border-radius:22px;padding:17px;margin:13px 0;box-shadow:0 16px 42px #0003}
-.kicker{font-size:.72rem;font-weight:850;letter-spacing:.13em;color:#9eb3ce;margin-bottom:13px}
-.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:.78rem;margin:0 0 7px}
-input,select{width:100%;border:1px solid #354b67;background:#0b1727;color:#fff;border-radius:12px;padding:12px 13px;outline:none;min-width:0}
-input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #45b6ff22}.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.btn{border:0;border-radius:13px;padding:12px 15px;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.38;cursor:not-allowed}
-.btn-primary{background:linear-gradient(135deg,#65d0ff,#2695e8);color:#06203a;box-shadow:0 7px 20px #178de533}.btn-quiet{background:#263a54;color:#eaf3ff;border:1px solid #3a526f}.btn-danger{background:#432733;color:#ffdfe3;border:1px solid #75404e}
-.btn-start{width:100%;margin-top:15px;padding:14px;font-size:1rem}.hidden{display:none!important}
-.match-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;background:#0b1727;border:1px solid #2d425d;color:#c7d7eb;font-size:.78rem;font-weight:800}.pill strong{color:#fff}
-.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{position:relative;overflow:hidden;min-width:0;border-radius:20px;padding:16px 13px 14px;text-align:center;border:1px solid #ffffff22}
-.player.a{background:linear-gradient(155deg,#145184,#102b48)}.player.b{background:linear-gradient(155deg,#823b4c,#492536)}.player.serving{outline:3px solid var(--gold);outline-offset:-3px}.player.serving:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--gold)}
-.player-name{font-size:clamp(.88rem,3.4vw,1.16rem);font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.service{height:23px;margin-top:5px;font-size:.7rem;font-weight:900;letter-spacing:.11em;color:var(--gold)}
-.score{font-size:clamp(4.7rem,19vw,7.5rem);font-weight:950;line-height:1.05;letter-spacing:-.055em;margin:8px 0 15px;font-variant-numeric:tabular-nums;text-shadow:0 5px 20px #0003}
-.point{width:100%;padding:14px 8px;background:#f6f9ff;color:#102239;font-size:.95rem}.player.a .point{color:#10416a}.player.b .point{color:#682b3b}
-.status{margin:15px 0 2px;text-align:center;min-height:25px;font-weight:850;color:var(--gold)}.status.win{color:var(--green)}.substatus{text-align:center;color:var(--muted);font-size:.78rem;margin-top:4px}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.controls .btn{padding:12px 8px;font-size:.82rem}.bottom-note{text-align:center;color:#8296b0;font-size:.75rem;line-height:1.5;margin:12px 3px 0}
-.install-row{display:flex;justify-content:center;margin:0 0 12px}.install-btn{background:#e8f5ff;color:#10314d;border-radius:99px;padding:10px 17px;font-size:.85rem}
-@media(max-width:540px){body{padding:13px 9px 25px}.panel{padding:13px;border-radius:18px}.scoreboard{gap:8px}.player{padding:14px 8px 11px;border-radius:16px}.controls{grid-template-columns:1fr 1fr}.match-top{justify-content:center}}
+:root{color-scheme:dark;--bg:#09111f;--panel:#142238;--line:#2a405d;--muted:#9db0c9;--txt:#f4f7fc;--blue:#53baff;--gold:#ffd36a;--green:#43d6a0;--red:#ff8794}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#24496d 0,#111d30 38%,var(--bg) 75%);color:var(--txt);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:14px 10px 36px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:980px;margin:auto}
+header{text-align:center;padding:8px 0 14px}
+.logo{font-size:30px}
+h1{font-size:clamp(25px,5vw,36px);margin:0;letter-spacing:.05em}
+.sub{color:var(--muted);font-size:13px}
+.panel{background:linear-gradient(145deg,#172840,#101b2c);border:1px solid var(--line);border-radius:19px;padding:15px;margin:12px 0;box-shadow:0 14px 35px #0003}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 12px}
+.tab,.btn{border:1px solid #38516f;border-radius:12px;padding:11px 9px;background:#213650;color:#eaf4ff;font-weight:750}
+.tab.active,.btn.primary{background:linear-gradient(135deg,#67ceff,#2695e8);color:#06213a;border:0}
+.btn.danger{background:#492a37;color:#ffdce2;border-color:#744453}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+input,select{width:100%;background:#091627;border:1px solid #38516f;color:white;border-radius:11px;padding:11px;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.section-title{font-size:12px;letter-spacing:.12em;color:#a9bdd5;font-weight:850;margin-bottom:12px}
+.players-list{display:grid;gap:8px;margin-top:10px}
+.player-edit{display:grid;grid-template-columns:1fr auto;gap:7px}
+.scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scorecard{border-radius:17px;padding:14px 9px;text-align:center;border:1px solid #ffffff24}
+.scorecard.a{background:linear-gradient(145deg,#145184,#102b48)}
+.scorecard.b{background:linear-gradient(145deg,#823b4c,#492536)}
+.pname{font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.serve{height:20px;color:var(--gold);font-size:11px;font-weight:900}
+.score{font-size:clamp(64px,18vw,112px);font-weight:950;line-height:1.1;font-variant-numeric:tabular-nums}
+.point{background:#f6f9ff;color:#102239;width:100%;padding:13px 5px;border:0;border-radius:11px;font-weight:850}
+.status{text-align:center;color:var(--gold);font-weight:850;padding:12px 3px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{text-align:center;padding:9px 7px;border-bottom:1px solid #2a405d}
+th{color:#b8c9de;background:#0c192a}
+td:first-child,th:first-child{text-align:left}
+.matchitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #2b405b;border-radius:12px;margin:7px 0;background:#0e1b2d}
+.matchitem .desc{min-width:0}
+.bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.round{background:#0c192a;border:1px solid #2b405b;border-radius:12px;padding:9px;min-width:0}
+.round h3{font-size:12px;margin:2px 0 9px;color:#b7c9df}
+.game{border:1px solid #344b67;border-radius:9px;padding:8px;margin:7px 0;font-size:12px}
+.game .winner{color:var(--green);font-weight:850}
+.pill{border:1px solid #3a526f;background:#0b1727;border-radius:99px;padding:6px 10px;font-size:12px}
+.hidden{display:none!important}
+.notice{padding:10px;border-radius:10px;background:#102c3d;border:1px solid #28536b;color:#bfe8ff;font-size:12px}
+.install{margin:0 auto 8px;display:block;background:#e9f5ff;color:#14334f;border:0;border-radius:99px;padding:9px 16px;font-weight:800}
+@media(max-width:560px){
+.panel{padding:12px}
+.tabs{grid-template-columns:repeat(2,1fr)}
+.grid3{grid-template-columns:1fr 1fr}
+.bracket{grid-template-columns:1fr}
+.scoregrid{gap:7px}
+.scorecard{padding:12px 7px}
+}
 </style>
 </head>
 <body>
 <main class="app">
-<header><div class="logo">🏓</div><h1>RALLYSCORE</h1><div class="subtitle">Scoreboard Tenis Meja · Ringkas, jelas, siap bertanding</div></header>
-<div class="install-row"><button class="btn install-btn hidden" id="installBtn">⬇ Pasang RallyScore</button></div>
-<section class="panel" id="setup">
-<div class="kicker">⚙️ PENGATURAN PERTANDINGAN</div>
-<div class="settings">
-<div class="field"><label for="rule">Target poin per game</label><select id="rule"><option value="11">11 poin · servis tiap 2 poin</option><option value="21">21 poin · servis tiap 5 poin</option></select></div>
-<div class="field"><label for="bestOf">Format pertandingan</label><select id="bestOf"><option value="3" selected>Best of 3 · menang 2 game</option><option value="5">Best of 5 · menang 3 game</option></select></div>
-</div>
-<div class="names"><div class="field"><label for="nameA">Pemain A</label><input id="nameA" maxlength="20" value="Pemain A"></div><div class="field"><label for="nameB">Pemain B</label><input id="nameB" maxlength="20" value="Pemain B"></div></div>
-<button class="btn btn-primary btn-start" id="start">MULAI PERTANDINGAN　→</button>
-<div class="bottom-note">Aturan servis dan deuce dihitung otomatis. Dapat digunakan offline setelah dibuka pertama kali.</div>
-</section>
-<section id="match" class="hidden">
+<header>
+<div class="logo">🏓</div>
+<h1>RALLYSCORE</h1>
+<div class="sub">2.0 · Scoreboard & Mini Competition</div>
+</header>
+
+<button id="installBtn" class="install hidden">⬇ Pasang RallyScore</button>
+
+<nav class="tabs">
+<button class="tab active" data-page="home">Beranda</button>
+<button class="tab" data-page="players">Pemain</button>
+<button class="tab" data-page="league">Liga</button>
+<button class="tab" data-page="cup">Cup</button>
+</nav>
+
+<section id="page-home">
 <div class="panel">
-<div class="match-top"><span class="pill">GAME <strong id="gameNo">1</strong></span><span class="pill">FORMAT <strong id="formatLabel">BEST OF 3</strong></span><span class="pill">KEMENANGAN <strong id="sets">0 – 0</strong></span></div>
-<div class="scoreboard">
-<article class="player a" id="cardA"><div class="player-name" id="labelA">Pemain A</div><div class="service" id="serveA"></div><div class="score" id="scoreA">0</div><button class="btn point" id="addA">＋ TAMBAH POIN</button></article>
-<article class="player b" id="cardB"><div class="player-name" id="labelB">Pemain B</div><div class="service" id="serveB"></div><div class="score" id="scoreB">0</div><button class="btn point" id="addB">＋ TAMBAH POIN</button></article>
+<div class="section-title">DASHBOARD</div>
+<div class="grid3">
+<div><div class="muted small">Pemain tersimpan</div><strong id="homePlayers">0</strong></div>
+<div><div class="muted small">Kompetisi</div><strong id="homeComps">0</strong></div>
+<div><div class="muted small">Pertandingan selesai</div><strong id="homePlayed">0</strong></div>
 </div>
-<div class="status" id="status">Pertandingan siap dimulai</div><div class="substatus" id="substatus">Servis pertama: Pemain A</div>
+<p class="muted small">Pilih menu Pemain untuk mengelola peserta. Liga dan Cup memiliki jadwal serta hasil yang terpisah.</p>
 </div>
-<div class="panel"><div class="controls"><button class="btn btn-quiet" id="undo">↶ UNDO</button><button class="btn btn-quiet" id="switch">⇄ TUKAR SISI</button><button class="btn btn-primary" id="next" disabled>GAME BERIKUTNYA →</button><button class="btn btn-danger" id="reset">RESET</button></div><div class="bottom-note">Pemain bertukar servis otomatis. Pada game penentuan, sisi lapangan bertukar saat pemain pertama mencapai setengah target poin.</div></div>
+
+<div class="panel">
+<div class="section-title">SCOREBOARD BEBAS</div>
+<div class="grid2">
+<div class="field"><label>Pemain A</label><select id="freeA"></select></div>
+<div class="field"><label>Pemain B</label><select id="freeB"></select></div>
+</div>
+<div class="grid2" style="margin-top:9px">
+<div class="field"><label>Target poin</label><select id="freeTarget"><option>11</option><option>21</option></select></div>
+<div class="field"><label>Format</label><select id="freeBest"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
+</div>
+<button class="btn primary" id="freeStart" style="width:100%;margin-top:12px">Mulai scoreboard</button>
+</div>
+
+<div id="freeMatch" class="panel hidden">
+<div class="row between"><strong>PERTANDINGAN BEBAS</strong><span class="pill" id="freeSet">0–0</span></div>
+<div class="scoregrid" style="margin-top:12px">
+<div class="scorecard a">
+<div class="pname" id="freeNameA">A</div><div class="serve" id="freeServeA"></div>
+<div class="score" id="freeScoreA">0</div><button class="point" id="freePointA">＋ POIN</button>
+</div>
+<div class="scorecard b">
+<div class="pname" id="freeNameB">B</div><div class="serve" id="freeServeB"></div>
+<div class="score" id="freeScoreB">0</div><button class="point" id="freePointB">＋ POIN</button>
+</div>
+</div>
+<div id="freeStatus" class="status">Siap</div>
+<div class="row">
+<button class="btn" id="freeUndo">Undo</button>
+<button class="btn primary" id="freeNext" disabled>Game berikutnya</button>
+<button class="btn danger" id="freeClose">Tutup</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="section-title">CADANGAN DATA</div>
+<div class="row">
+<button class="btn" id="exportBtn">Ekspor data</button>
+<label class="btn" for="importFile">Impor data</label>
+<input id="importFile" type="file" accept="application/json" class="hidden">
+</div>
+<p class="muted small">Simpan cadangan JSON secara berkala. Data tersimpan di perangkat ini dan tidak otomatis berpindah ke HP lain.</p>
+</div>
+</section>
+
+<section id="page-players" class="hidden">
+<div class="panel">
+<div class="section-title">DAFTAR PEMAIN</div>
+<div class="field">
+<label>Nama pemain baru</label>
+<div class="row"><input id="newPlayer" placeholder="Masukkan nama pemain" maxlength="32"><button class="btn primary" id="addPlayer">Tambah</button></div>
+</div>
+<div class="players-list" id="playersList"></div>
+<p class="muted small">Jumlah peserta tidak dibatasi oleh aplikasi. Kapasitas sebenarnya mengikuti memori dan kemampuan perangkat.</p>
+</div>
+</section>
+
+<section id="page-league" class="hidden">
+<div class="panel">
+<div class="section-title">KOMPETISI LIGA</div>
+<div id="leagueSetup">
+<div class="grid2">
+<div class="field"><label>Nama liga</label><input id="leagueName" value="Liga Sparing"></div>
+<div class="field"><label>Target poin</label><select id="leagueTarget"><option>11</option><option>21</option></select></div>
+<div class="field"><label>Format pertandingan</label><select id="leagueBest"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
+<div class="field"><label>Jumlah peserta terpilih</label><div class="pill" id="leagueCount">0 pemain</div></div>
+</div>
+<p class="muted small">Pilih minimal 2 pemain. Semua pemain bertemu satu kali; jadwal dibuat otomatis, termasuk giliran istirahat jika jumlah ganjil.</p>
+<button class="btn primary" id="createLeague" style="width:100%">Buat jadwal liga</button>
+</div>
+<div id="leagueActive" class="hidden"></div>
+</div>
+</section>
+
+<section id="page-cup" class="hidden">
+<div class="panel">
+<div class="section-title">TURNAMEN CUP</div>
+<div id="cupSetup">
+<div class="grid2">
+<div class="field"><label>Nama cup</label><input id="cupName" value="Cup Sparing"></div>
+<div class="field"><label>Target poin</label><select id="cupTarget"><option>11</option><option>21</option></select></div>
+<div class="field"><label>Format pertandingan</label><select id="cupBest"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
+<div class="field"><label>Jumlah peserta terpilih</label><div class="pill" id="cupCount">0 pemain</div></div>
+</div>
+<p class="muted small">Undian dilakukan otomatis. Jika peserta bukan 2, 4, 8, 16, dan seterusnya, sebagian pemain mendapat bye menuju babak berikutnya.</p>
+<button class="btn primary" id="createCup" style="width:100%">Acak undian & buat bagan</button>
+</div>
+<div id="cupActive" class="hidden"></div>
+</div>
 </section>
 </main>
+
 <script>
-(() => {
-const $=id=>document.getElementById(id);let state=null,history=[];
-function snapshot(){history.push(JSON.stringify(state));if(history.length>500)history.shift()}
-function servicePlayer(){const total=state.score[0]+state.score[1],deuce=state.score[0]>=state.target-1&&state.score[1]>=state.target-1,interval=deuce?1:(state.target===11?2:5);return(state.firstServer+Math.floor(total/interval))%2}
-function gameWinner(){const[a,b]=state.score;return Math.max(a,b)>=state.target&&Math.abs(a-b)>=2?(a>b?0:1):-1}
-function requiredWins(){return Math.ceil(state.bestOf/2)}
-function start(){state={target:Number($('rule').value),bestOf:Number($('bestOf').value),names:[$('nameA').value.trim()||'Pemain A',$('nameB').value.trim()||'Pemain B'],score:[0,0],wins:[0,0],game:1,firstServer:0,swapped:false,decidingChanged:false,gameDone:false,matchDone:false,matchWinner:-1};history=[];$('setup').classList.add('hidden');$('match').classList.remove('hidden');render()}
-function addPoint(p){if(!state||state.gameDone||state.matchDone)return;snapshot();state.score[p]++;const deciding=state.game===state.bestOf,switchAt=state.target===11?5:10;if(deciding&&!state.decidingChanged&&Math.max(...state.score)>=switchAt){state.swapped=!state.swapped;state.decidingChanged=true}const w=gameWinner();if(w!==-1){state.gameDone=true;state.wins[w]++;if(state.wins[w]>=requiredWins()){state.matchDone=true;state.matchWinner=w}}render()}
-function nextGame(){if(!state.gameDone||state.matchDone)return;snapshot();state.game++;state.score=[0,0];state.firstServer=1-state.firstServer;state.swapped=!state.swapped;state.decidingChanged=false;state.gameDone=false;render()}
-function render(){if(!state)return;const[a,b]=state.score,sv=servicePlayer();$('gameNo').textContent=state.game;$('formatLabel').textContent='BEST OF '+state.bestOf;$('sets').textContent=state.wins[0]+' – '+state.wins[1];$('labelA').textContent=state.names[0];$('labelB').textContent=state.names[1];$('scoreA').textContent=a;$('scoreB').textContent=b;$('serveA').textContent=sv===0?'● SERVIS':'';$('serveB').textContent=sv===1?'● SERVIS':'';$('cardA').classList.toggle('serving',sv===0);$('cardB').classList.toggle('serving',sv===1);$('cardA').style.order=state.swapped?2:1;$('cardB').style.order=state.swapped?1:2;$('addA').disabled=state.gameDone||state.matchDone;$('addB').disabled=state.gameDone||state.matchDone;$('undo').disabled=!history.length;$('next').disabled=!state.gameDone||state.matchDone;$('switch').disabled=state.matchDone;const deuce=a>=state.target-1&&b>=state.target-1,status=$('status');status.classList.remove('win');if(state.matchDone){status.textContent='🏆 '+state.names[state.matchWinner]+' MENANG PERTANDINGAN!';status.classList.add('win');$('substatus').textContent='Hasil akhir: '+state.wins[0]+' – '+state.wins[1]+' game'}else if(state.gameDone){const w=a>b?0:1;status.textContent=state.names[w]+' memenangkan game '+state.game;$('substatus').textContent='Skor game: '+a+' – '+b+'. Lanjutkan ke game berikutnya.'}else if(deuce){status.textContent='DEUCE';$('substatus').textContent='Servis berganti setiap 1 poin · Harus unggul 2 poin'}else{status.textContent='SERVIS: '+state.names[sv];$('substatus').textContent='Pergantian servis setiap '+(state.target===11?'2':'5')+' poin'}}
-$('start').addEventListener('click',start);$('addA').addEventListener('click',()=>addPoint(0));$('addB').addEventListener('click',()=>addPoint(1));$('undo').addEventListener('click',()=>{if(history.length){state=JSON.parse(history.pop());render()}});$('switch').addEventListener('click',()=>{if(state&&!state.matchDone){snapshot();state.swapped=!state.swapped;render()}});$('next').addEventListener('click',nextGame);$('reset').addEventListener('click',()=>{if(confirm('Akhiri pertandingan dan kembali ke pengaturan?')){state=null;history=[];$('match').classList.add('hidden');$('setup').classList.remove('hidden')}});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-let installPrompt=null;const installBtn=$('installBtn');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.classList.remove('hidden')});
-installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.classList.add('hidden')});
-window.addEventListener('appinstalled',()=>installBtn.classList.add('hidden'));
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+const DB='rallyscore-v2-db',STORE='state';
+let data={players:[],competitions:[],free:null},db=null,freeHistory=[];
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB'in window)){resolve(null);return}
+  const req=indexedDB.open(DB,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore(STORE);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function save(){
+ if(db){
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put(data,'main');
+   tx.oncomplete=res;
+   tx.onerror=()=>rej(tx.error);
+  });
+ }else{
+  localStorage.setItem('rallyscore-v2-fallback',JSON.stringify(data));
+ }
+ renderAll();
+}
+
+async function load(){
+ try{
+  db=await openDB();
+  if(db){
+   data=await new Promise((res,rej)=>{
+    const r=db.transaction(STORE).objectStore(STORE).get('main');
+    r.onsuccess=()=>res(r.result||data);
+    r.onerror=()=>rej(r.error);
+   });
+  }else{
+   data=JSON.parse(localStorage.getItem('rallyscore-v2-fallback')||'null')||data;
+  }
+ }catch(e){
+  console.warn(e);
+  try{data=JSON.parse(localStorage.getItem('rallyscore-v2-fallback')||'null')||data}catch(_){}
+ }
+}
+
+function id(){
+ return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function selectedPlayers(){return data.players.map(p=>p.id)}
+function names(ids){return ids.map(x=>data.players.find(p=>p.id===x)?.name||'Pemain dihapus')}
+
+function switchPage(page){
+ document.querySelectorAll('[id^=page-]').forEach(x=>x.classList.add('hidden'));
+ $('page-'+page).classList.remove('hidden');
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ renderAll();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+
+function addPlayer(){
+ const n=$('newPlayer').value.trim();
+ if(!n)return;
+ if(data.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){
+  alert('Nama pemain sudah ada.');return;
+ }
+ data.players.push({id:id(),name:n});
+ $('newPlayer').value='';
+ save();
+}
+
+function deletePlayer(pid){
+ if(data.competitions.some(c=>c.playerIds.includes(pid))){
+  alert('Pemain ini sudah tercatat dalam kompetisi. Hapus kompetisinya terlebih dahulu agar riwayat tetap konsisten.');
+  return;
+ }
+ if(confirm('Hapus pemain ini?')){
+  data.players=data.players.filter(p=>p.id!==pid);
+  save();
+ }
+}
+
+function renderPlayers(){
+ $('playersList').innerHTML=data.players.length?
+ data.players.map(p=>`<div class="player-edit"><input value="${esc(p.name)}" data-rename="${p.id}" maxlength="32"><button class="btn danger" data-delete="${p.id}">Hapus</button></div>`).join(''):
+ '<p class="muted small">Belum ada pemain. Tambahkan nama di atas.</p>';
+
+ document.querySelectorAll('[data-rename]').forEach(i=>i.onchange=()=>{
+  const p=data.players.find(x=>x.id===i.dataset.rename);
+  if(p&&i.value.trim()){p.name=i.value.trim();save()}
+ });
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deletePlayer(b.dataset.delete));
+}
+
+function fillFree(){
+ const opts=data.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ $('freeA').innerHTML=opts;
+ $('freeB').innerHTML=opts;
+ if(data.players.length>1)$('freeB').selectedIndex=1;
+}
+
+function renderCounts(){
+ $('homePlayers').textContent=data.players.length;
+ $('homeComps').textContent=data.competitions.length;
+ $('homePlayed').textContent=data.competitions.reduce((n,c)=>n+c.matches.filter(m=>m.done).length,0);
+ $('leagueCount').textContent=data.players.length+' pemain';
+ $('cupCount').textContent=data.players.length+' pemain';
+}
+
+function renderAll(){
+ renderPlayers();
+ fillFree();
+ renderCounts();
+ renderLeague();
+ renderCup();
+}
+
+/* JADWAL LIGA ROUND ROBIN */
+function roundRobin(ids){
+ const arr=ids.slice();
+ if(arr.length%2)arr.push(null);
+ const n=arr.length,rounds=[];
+ for(let r=0;r<n-1;r++){
+  const games=[];
+  for(let i=0;i<n/2;i++){
+   const a=arr[i],b=arr[n-1-i];
+   if(a&&b)games.push({id:id(),a,b,round:r+1,done:false,score:null,winner:null});
+  }
+  rounds.push(games);
+  const fixed=arr[0],rest=arr.slice(1);
+  rest.unshift(rest.pop());
+  arr.splice(0,arr.length,fixed,...rest);
+ }
+ return rounds.flat();
+}
+
+function makeComp(type){
+ const ids=selectedPlayers();
+ if(ids.length<2){alert('Tambahkan minimal dua pemain.');return null}
+ return {
+  id:id(),type,
+  name:type==='league'?$('leagueName').value.trim()||'Liga':'Cup',
+  playerIds:ids.slice(),
+  target:Number($(type+'Target').value),
+  bestOf:Number($(type+'Best').value),
+  created:Date.now(),matches:[],rounds:[],
+  champion:null,third:null
+ };
+}
+
+function createLeague(){
+ const c=makeComp('league');
+ if(!c)return;
+ c.matches=roundRobin(c.playerIds);
+ data.competitions.unshift(c);
+ save();
+ $('leagueSetup').classList.add('hidden');
+}
+
+/* SISTEM CUP DENGAN BYE OTOMATIS */
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function createCup(){
+ const c=makeComp('cup');
+ if(!c)return;
+
+ const entrants=shuffle(c.playerIds.slice());
+ let size=1;
+ while(size<entrants.length)size*=2;
+
+ const byes=size-entrants.length;
+ const first=[];
+ for(let i=0;i<entrants.length-byes;i+=2){
+  first.push({id:id(),a:entrants[i],b:entrants[i+1],round:1,done:false,score:null,winner:null});
+ }
+
+ const byePlayers=entrants.slice(entrants.length-byes);
+ const firstRoundName=entrants.length===2?'Final':
+  (entrants.length===4?'Semifinal':'Babak pendahuluan');
+
+ c.rounds=[{name:firstRoundName,matches:first,bye:byePlayers,nextEntrants:byePlayers.slice()}];
+
+ let remaining=size/2,roundNo=2;
+ while(remaining>1){
+  const roundName=remaining===2?'Final':
+   (remaining===4?'Semifinal':'Babak '+roundNo);
+  c.rounds.push({name:roundName,matches:[],bye:[],nextEntrants:[]});
+  remaining/=2;
+  roundNo++;
+ }
+
+ if(entrants.length>=4){
+  c.thirdMatch={id:id(),a:null,b:null,done:false,score:null,winner:null};
+ }
+
+ data.competitions.unshift(c);
+ buildCupRounds(c);
+ save();
+ $('cupSetup').classList.add('hidden');
+}
+
+function buildCupRounds(c){
+ for(let r=1;r<c.rounds.length;r++){
+  const prev=c.rounds[r-1],current=c.rounds[r];
+  if(prev.matches.length&&prev.matches.every(m=>m.done)&&current.matches.length===0){
+   const winners=prev.matches.map(m=>m.winner).filter(Boolean);
+   const pool=[...(prev.nextEntrants||[]),...winners];
+   current.matches=[];
+   for(let i=0;i<pool.length;i+=2){
+    if(pool[i+1]){
+     current.matches.push({id:id(),a:pool[i],b:pool[i+1],round:r+1,done:false,score:null,winner:null});
+    }
+   }
+   current.nextEntrants=[];
+  }
+ }
+
+ const last=c.rounds[c.rounds.length-1];
+ if(last&&last.matches.length===1&&last.matches[0].done){
+  c.champion=last.matches[0].winner;
+ }
+
+ if(c.thirdMatch&&c.rounds.length>1){
+  const semifinalRound=c.rounds[c.rounds.length-2];
+  if(semifinalRound.matches.length===2&&semifinalRound.matches.every(m=>m.done)&&!c.thirdMatch.a){
+   const losers=semifinalRound.matches.map(m=>m.winner===m.a?m.b:m.a);
+   c.thirdMatch.a=losers[0];
+   c.thirdMatch.b=losers[1];
+  }
+ }
+}
+
+function compMatch(c,m){
+ const a=data.players.find(p=>p.id===m.a)?.name||'Pemain';
+ const b=data.players.find(p=>p.id===m.b)?.name||'Pemain';
+ return `<div class="matchitem">
+ <div class="desc"><strong>${esc(a)} vs ${esc(b)}</strong>
+ <div class="muted small">${m.done?'Hasil '+m.score[0]+'–'+m.score[1]+' · Pemenang: '+esc(data.players.find(p=>p.id===m.winner)?.name||''):'Belum dimainkan'}</div></div>
+ ${m.done?'<span class="pill">Selesai</span>':`<button class="btn primary" data-play="${m.id}" data-comp="${c.id}">Main</button>`}
+ </div>`;
+}
+
+function standings(c){
+ const rows=c.playerIds.map(pid=>({
+  pid,played:0,w:0,l:0,setsFor:0,setsAgainst:0,
+  ptsFor:0,ptsAgainst:0,points:0
+ }));
+ const by=Object.fromEntries(rows.map(r=>[r.pid,r]));
+
+ c.matches.filter(m=>m.done).forEach(m=>{
+  const x=by[m.a],y=by[m.b],sa=m.score[0],sb=m.score[1],w=m.winner;
+  x.played++;y.played++;
+  x.setsFor+=sa;x.setsAgainst+=sb;
+  y.setsFor+=sb;y.setsAgainst+=sa;
+  x.ptsFor+=m.pointScore?.[0]||0;
+  x.ptsAgainst+=m.pointScore?.[1]||0;
+  y.ptsFor+=m.pointScore?.[1]||0;
+  y.ptsAgainst+=m.pointScore?.[0]||0;
+  if(w===m.a){x.w++;x.points+=3;y.l++}
+  else{y.w++;y.points+=3;x.l++}
+ });
+
+ return rows.sort((a,b)=>
+  b.points-a.points||
+  b.w-a.w||
+  (b.setsFor-b.setsAgainst)-(a.setsFor-a.setsAgainst)||
+  (b.ptsFor-b.ptsAgainst)-(a.ptsFor-a.ptsAgainst)
+ );
+}
+
+function renderLeague(){
+ const c=data.competitions.find(x=>x.type==='league');
+ if(!c){
+  $('leagueSetup').classList.remove('hidden');
+  $('leagueActive').classList.add('hidden');
+  return;
+ }
+
+ $('leagueSetup').classList.add('hidden');
+ $('leagueActive').classList.remove('hidden');
+
+ const s=standings(c),matches=c.matches;
+ $('leagueActive').innerHTML=`
+ <div class="row between"><strong>${esc(c.name)}</strong><button class="btn danger small" id="deleteLeague">Hapus liga</button></div>
+ <p class="muted small">${c.playerIds.length} pemain · ${c.target} poin · Best of ${c.bestOf} · ${matches.filter(m=>m.done).length}/${matches.length} pertandingan</p>
+ <div class="section-title">KLASEMEN</div>
+ <div class="tablewrap"><table>
+ <thead><tr><th># Pemain</th><th>Main</th><th>M</th><th>K</th><th>Set +/-</th><th>Poin</th></tr></thead>
+ <tbody>${s.map((r,i)=>`<tr><td>${i+1}. ${esc(data.players.find(p=>p.id===r.pid)?.name||'Pemain')}</td><td>${r.played}</td><td>${r.w}</td><td>${r.l}</td><td>${r.setsFor-r.setsAgainst}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody>
+ </table></div>
+ <div class="section-title" style="margin-top:16px">JADWAL PERTANDINGAN</div>
+ ${matches.map(m=>compMatch(c,m)).join('')}
+ ${matches.every(m=>m.done)?'<div class="notice">Liga selesai. Juara: '+esc(data.players.find(p=>p.id===s[0]?.pid)?.name||'-')+'</div>':''}
+ `;
+ $('deleteLeague').onclick=()=>deleteComp(c.id);
+ wirePlay();
+}
+
+function renderCup(){
+ const c=data.competitions.find(x=>x.type==='cup');
+ if(!c){
+  $('cupSetup').classList.remove('hidden');
+  $('cupActive').classList.add('hidden');
+  return;
+ }
+
+ $('cupSetup').classList.add('hidden');
+ $('cupActive').classList.remove('hidden');
+
+ const rounds=c.rounds;
+ let html=`
+ <div class="row between"><strong>${esc(c.name)}</strong><button class="btn danger small" id="deleteCup">Hapus Cup</button></div>
+ <p class="muted small">${c.playerIds.length} pemain · ${c.target} poin · Best of ${c.bestOf} · Undian acak</p>
+ <div class="bracket">
+ ${rounds.map(r=>`
+ <div class="round"><h3>${esc(r.name)}</h3>
+ ${(r.bye||[]).map(pid=>`<div class="game">BYE<br><span class="winner">${esc(data.players.find(p=>p.id===pid)?.name||'Pemain')}</span></div>`).join('')}
+ ${r.matches.map(m=>`
+ <div class="game">
+ <div class="${m.done&&m.winner===m.a?'winner':''}">${esc(data.players.find(p=>p.id===m.a)?.name||'Menunggu')} ${m.done?m.score[0]:''}</div>
+ <div class="${m.done&&m.winner===m.b?'winner':''}">${esc(data.players.find(p=>p.id===m.b)?.name||'Menunggu')} ${m.done?m.score[1]:''}</div>
+ ${m.done?'<div class="muted small">Selesai</div>':m.a&&m.b?`<button class="btn primary" style="width:100%;margin-top:6px" data-play="${m.id}" data-comp="${c.id}">Main</button>`:'<div class="muted small">Menunggu hasil babak sebelumnya</div>'}
+ </div>`).join('')||'<div class="muted small">Menunggu hasil babak sebelumnya</div>'}
+ </div>`).join('')}
+ </div>
+ ${c.thirdMatch&&c.thirdMatch.a?`<div class="section-title" style="margin-top:14px">PEREBUTAN JUARA 3</div>${compMatch(c,c.thirdMatch)}`:''}
+ ${c.champion?`<div class="notice" style="margin-top:12px">🏆 Juara Cup: ${esc(data.players.find(p=>p.id===c.champion)?.name||'')}</div>`:''}
+ `;
+
+ $('cupActive').innerHTML=html;
+ $('deleteCup').onclick=()=>deleteComp(c.id);
+ wirePlay();
+}
+
+function deleteComp(cid){
+ if(confirm('Hapus kompetisi dan seluruh hasilnya?')){
+  data.competitions=data.competitions.filter(c=>c.id!==cid);
+  save();
+ }
+}
+
+function wirePlay(){
+ document.querySelectorAll('[data-play]').forEach(b=>
+  b.onclick=()=>playMatch(b.dataset.comp,b.dataset.play)
+ );
+}
+
+let activeMatch=null;
+
+function findMatch(c,idm){
+ for(const m of c.matches)if(m.id===idm)return m;
+ for(const r of c.rounds||[])for(const m of r.matches)if(m.id===idm)return m;
+ if(c.thirdMatch?.id===idm)return c.thirdMatch;
+ return null;
+}
+
+function playMatch(cid,mid){
+ const c=data.competitions.find(x=>x.id===cid);
+ const m=findMatch(c,mid);
+ if(!c||!m||m.done)return;
+ activeMatch={
+  cid,mid,score:[0,0],target:c.target,bestOf:c.bestOf,
+  names:names([m.a,m.b]),sets:[0,0],history:[],
+  pointScore:[0,0],server:0
+ };
+ showMatchModal();
+}
+
+function showMatchModal(){
+ let el=$('matchModal');
+ if(!el){
+  el=document.createElement('div');
+  el.id='matchModal';
+  el.className='panel';
+  el.style.position='fixed';
+  el.style.inset='8px';
+  el.style.zIndex='10';
+  el.style.overflow='auto';
+  el.style.maxWidth='700px';
+  el.style.margin='auto';
+  el.style.boxShadow='0 0 0 100vmax #000b';
+  document.body.append(el);
+ }
+
+ const s=activeMatch;
+ el.innerHTML=`
+ <div class="row between"><strong>${esc(s.names[0])} vs ${esc(s.names[1])}</strong><button class="btn danger" id="modalClose">Tutup</button></div>
+ <p class="muted small">${s.target} poin · Best of ${s.bestOf}</p>
+ <div class="scoregrid">
+ <div class="scorecard a"><div class="pname">${esc(s.names[0])}</div><div class="serve" id="mServeA"></div><div class="score" id="mScoreA">${s.score[0]}</div><button class="point" id="mAddA">＋ POIN</button></div>
+ <div class="scorecard b"><div class="pname">${esc(s.names[1])}</div><div class="serve" id="mServeB"></div><div class="score" id="mScoreB">${s.score[1]}</div><button class="point" id="mAddB">＋ POIN</button></div>
+ </div>
+ <div class="status" id="mStatus">Pertandingan berjalan</div>
+ <div class="row"><button class="btn" id="mUndo">Undo</button><button class="btn primary" id="mFinish" disabled>Simpan hasil</button></div>
+ <p class="muted small">Poin dan set dicatat. Pemenang pertandingan ditentukan otomatis.</p>
+ `;
+ el.classList.remove('hidden');
+ $('modalClose').onclick=()=>{
+  if(confirm('Tutup tanpa menyimpan hasil pertandingan?'))el.remove();
+ };
+ $('mAddA').onclick=()=>addMatchPoint(0);
+ $('mAddB').onclick=()=>addMatchPoint(1);
+ $('mUndo').onclick=()=>{
+  if(s.history.length){
+   const old=s.history.pop();
+   Object.assign(s,old);
+   drawModal();
+  }
+ };
+ $('mFinish').onclick=finishMatch;
+ drawModal();
+}
+
+function gameWon(s){
+ const [a,b]=s.score;
+ return Math.max(a,b)>=s.target&&Math.abs(a-b)>=2?(a>b?0:1):-1;
+}
+
+function matchDone(s){
+ return Math.max(...s.sets)>=Math.ceil(s.bestOf/2);
+}
+
+function drawModal(){
+ const s=activeMatch,w=gameWon(s);
+ $('mScoreA').textContent=s.score[0];
+ $('mScoreB').textContent=s.score[1];
+
+ const total=s.score[0]+s.score[1];
+ const deuce=s.score[0]>=s.target-1&&s.score[1]>=s.target-1;
+ const interval=deuce?1:(s.target===11?2:5);
+ const sv=(s.server+Math.floor(total/interval))%2;
+
+ $('mServeA').textContent=sv===0?'● SERVIS':'';
+ $('mServeB').textContent=sv===1?'● SERVIS':'';
+ $('mStatus').textContent=matchDone(s)?
+  'Pertandingan selesai · '+s.sets[0]+'–'+s.sets[1]:
+  w>=0?s.names[w]+' menang game ini · '+s.sets[0]+'–'+s.sets[1]:
+  'GAME '+(s.sets[0]+s.sets[1]+1)+' · '+s.sets[0]+'–'+s.sets[1]+(deuce?' · DEUCE':'');
+
+ $('mAddA').disabled=$('mAddB').disabled=matchDone(s);
+ $('mFinish').disabled=!matchDone(s);
+ $('mUndo').disabled=!s.history.length;
+}
+
+function addMatchPoint(p){
+ const s=activeMatch;
+ if(matchDone(s))return;
+
+ s.history.push({
+  score:s.score.slice(),
+  sets:s.sets.slice(),
+  pointScore:s.pointScore.slice()
+ });
+
+ s.score[p]++;
+ s.pointScore[p]++;
+
+ const w=gameWon(s);
+ if(w>=0){
+  s.sets[w]++;
+  if(!matchDone(s)){
+   s.score=[0,0];
+   s.server=1-s.server;
+  }
+ }
+ drawModal();
+}
+
+function finishMatch(){
+ const s=activeMatch;
+ const c=data.competitions.find(x=>x.id===s.cid);
+ const m=findMatch(c,s.mid);
+ if(!matchDone(s))return;
+
+ m.done=true;
+ m.score=s.sets.slice();
+ m.pointScore=s.pointScore.slice();
+ m.winner=s.sets[0]>s.sets[1]?m.a:m.b;
+
+ if(c.type==='cup')buildCupRounds(c);
+
+ activeMatch=null;
+ $('matchModal')?.remove();
+ save();
+}
+
+/* SCOREBOARD BEBAS */
+function gameWonFree(s){return gameWon(s)}
+function matchDoneFree(s){return matchDone(s)}
+
+function startFree(){
+ const a=$('freeA').value,b=$('freeB').value;
+ if(!a||!b||a===b){
+  alert('Pilih dua pemain yang berbeda.');
+  return;
+ }
+
+ const p=[
+  data.players.find(x=>x.id===a)?.name||'Pemain A',
+  data.players.find(x=>x.id===b)?.name||'Pemain B'
+ ];
+
+ data.free={
+  names:p,target:Number($('freeTarget').value),
+  bestOf:Number($('freeBest').value),
+  score:[0,0],sets:[0,0],server:0,
+  history:[],pointScore:[0,0]
+ };
+
+ freeHistory=[];
+ $('freeMatch').classList.remove('hidden');
+ $('freeNameA').textContent=p[0];
+ $('freeNameB').textContent=p[1];
+ drawFree();
+}
+
+function drawFree(){
+ const s=data.free;
+ if(!s)return;
+
+ $('freeScoreA').textContent=s.score[0];
+ $('freeScoreB').textContent=s.score[1];
+ $('freeSet').textContent=s.sets.join('–');
+
+ const total=s.score[0]+s.score[1];
+ const deuce=s.score[0]>=s.target-1&&s.score[1]>=s.target-1;
+ const interval=deuce?1:(s.target===11?2:5);
+ const sv=(s.server+Math.floor(total/interval))%2;
+
+ $('freeServeA').textContent=sv===0?'● SERVIS':'';
+ $('freeServeB').textContent=sv===1?'● SERVIS':'';
+
+ const w=gameWonFree(s),done=matchDoneFree(s);
+ $('freeStatus').textContent=done?
+  'Pertandingan selesai · Pemenang '+s.names[s.sets[0]>s.sets[1]?0:1]:
+  w>=0?'Game dimenangkan '+s.names[w]:
+  deuce?'DEUCE':'Sedang berlangsung';
+
+ $('freePointA').disabled=$('freePointB').disabled=done;
+ $('freeNext').disabled=w<0||done;
+}
+
+function addFree(p){
+ const s=data.free;
+ if(matchDoneFree(s))return;
+
+ freeHistory.push(JSON.stringify(s));
+ s.score[p]++;
+ s.pointScore[p]++;
+
+ const w=gameWonFree(s);
+ if(w>=0){
+  s.sets[w]++;
+  if(!matchDoneFree(s)){
+   s.score=[0,0];
+   s.server=1-s.server;
+  }
+ }
+ drawFree();
+}
+
+$('freeStart').onclick=startFree;
+$('freePointA').onclick=()=>addFree(0);
+$('freePointB').onclick=()=>addFree(1);
+$('freeUndo').onclick=()=>{
+ if(freeHistory.length){
+  data.free=JSON.parse(freeHistory.pop());
+  drawFree();
+ }
+};
+$('freeNext').onclick=()=>{
+ const s=data.free;
+ if(gameWonFree(s)<0)return;
+ s.score=[0,0];
+ drawFree();
+};
+$('freeClose').onclick=()=>{
+ $('freeMatch').classList.add('hidden');
+ data.free=null;
+};
+
+/* EKSPOR DAN IMPOR CADANGAN */
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='rallyscore-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ a.click();
+ URL.revokeObjectURL(a.href);
+};
+
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ try{
+  const obj=JSON.parse(await f.text());
+  if(!Array.isArray(obj.players)||!Array.isArray(obj.competitions))throw Error();
+  if(confirm('Impor data akan mengganti data RallyScore saat ini. Lanjutkan?')){
+   data=obj;
+   await save();
+   alert('Data berhasil diimpor.');
+  }
+ }catch(_){
+  alert('File cadangan tidak valid.');
+ }
+ e.target.value='';
+};
+
+$('addPlayer').onclick=addPlayer;
+$('newPlayer').addEventListener('keydown',e=>{
+ if(e.key==='Enter')addPlayer();
+});
+$('createLeague').onclick=createLeague;
+$('createCup').onclick=createCup;
+
+load().then(renderAll);
+
+/* PWA */
+if('serviceWorker'in navigator){
+ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+}
+
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ deferred=e;
+ $('installBtn').classList.remove('hidden');
+});
+$('installBtn').onclick=async()=>{
+ if(deferred){
+  deferred.prompt();
+  await deferred.userChoice;
+  deferred=null;
+  $('installBtn').classList.add('hidden');
+ }
+};
+
 })();
 </script>
-</body></html>
+</body>
+</html>
